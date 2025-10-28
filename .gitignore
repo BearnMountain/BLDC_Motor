@@ -1,2 +1,8 @@
 build
 .gitignore
+
+*.fdb_latexmk 
+*.log         
+*.tex
+*.aux         
+*.fls         
