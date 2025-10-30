@@ -8,7 +8,7 @@
 #define PWM_FREQUENCY     0
 #define CONTROL_FREQUENCY 0
 #define PWM_MAX           0
-#define VOLTAGE_LIIT      0
+#define VOLTAGE_LIMIT     0
 #define CURRENT_LIMIT     0
 #define POLE_PAIRS        0
 
@@ -28,18 +28,18 @@
 typedef struct { // 2D orthogonal vectors, converts phase3d to them
 	float alpha;
 	float beta;
-} TwoPhase;
+} StationaryFrame;
 
 typedef struct { 
     float a;
     float b;
     float c;
-} ThreePhase;
+} MotorPhase;
 
 typedef struct { 
-	float d;
-	float q;
-} DQ;
+	float d; // flux axis
+	float q; // torque axis
+} RotatingFrame;
 
 typedef struct {
     float kp;
@@ -49,31 +49,11 @@ typedef struct {
     float limit;
 } PI_Controller;
 
-typedef struct {
-    float electrical_angle;   // Current rotor angle (electrical)
-    float mechanical_angle;   // Mechanical angle from encoder
-    float velocity;           // Angular velocity
-    ThreePhase currents;         // Measured phase currents
-    DQ current_dq;          // DQ frame currents
-    DQ voltage_dq;          // DQ frame voltages
-    ThreePhase duty_cycles;      // PWM duty cycles
-} FOC_State;
-
-FOC_State foc_state = {0};
-
-// ======== CLARKE TRANSFORM ========
-void clarkTransform(ThreePhase* three_phase, TwoPhase* two_phase); // 3 phase -> 2 phase orthogonal vectors
-
-// ======== PARK TRANSFORM ========
-void parkTransform(TwoPhase* two_phase, DQ* dq, float angle); // stationary frame -> rotating frame
-
-// ======== INVERSE PARK TRANSFORM ========
-void inverseParkTransform(DQ* dq, TwoPhase* two_phase, float angle);
-
-// ======== SPACE VECTOR MODULATION ========
-void svpwm(TwoPhase* two_phase, ThreePhase* duty); // converts alpha-beta voltages to 3-phase pwm duty cycle
-//
-// ======== PROPORTIONAL INTEGRAL CONTROLLER ========
-void PIControllerUpdate(PI_Controller* pi, float error, float dt);
+void clarkTransform(MotorPhase* abc, StationaryFrame* ab); // 3 phase -> 2 phase orthogonal vectors
+void parkTransform(StationaryFrame* ab, RotatingFrame* dq, float angle); // stationary frame -> rotating frame
+void inverseParkTransform(RotatingFrame* dq, StationaryFrame* ab, float angle);
+void inverseClarkeTransform(StationaryFrame* ab, MotorPhase* abc, float angle);
+void svpwm(StationaryFrame* ab, MotorPhase* duty); // converts alpha-beta voltages to 3-phase pwm duty cycle
+float PIControllerUpdate(PI_Controller* pi, float error, float dt);
 
 #endif
