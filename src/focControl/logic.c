@@ -1,18 +1,5 @@
 #include "logic.h"
-
-float fastSin(float angle) {
-	return 0.0f;
-}
-
-float fastCos(float angle) {
-	return 0.0f;
-}
-
-float constrain(float value, float min, float max) {
-	if (value < min) return min;
-	if (value > max) return max;
-	return value;
-}
+#include "util.h"
 
 void clarkTransform(ThreePhase* three_phase, TwoPhase* two_phase) {
 	two_phase->alpha = three_phase->a;

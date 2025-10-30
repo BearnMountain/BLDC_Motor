@@ -61,11 +61,6 @@ typedef struct {
 
 FOC_State foc_state = {0};
 
-// ======== UTIL ========
-float fastSin(float angle);
-float fastCos(float angle);
-float constrain(float value, float min, float max);
-
 // ======== CLARKE TRANSFORM ========
 void clarkTransform(ThreePhase* three_phase, TwoPhase* two_phase); // 3 phase -> 2 phase orthogonal vectors
 
